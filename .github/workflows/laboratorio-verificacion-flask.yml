@@ -1,0 +1,41 @@
+name: Laboratorio - Verificacion HTTP Flask
+
+# Solo se ejecuta al actualizar nuestra rama de trabajo.
+on:
+  push:
+    branches:
+      - feature/verificacion-flask-despliegue
+
+permissions:
+  contents: read
+
+jobs:
+  verificar-flask:
+    name: Levantar Flask en Docker y verificar HTTP
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Obtener codigo del repositorio
+        uses: actions/checkout@v4
+
+      - name: Construir imagen Docker de Flask
+        run: docker build -f dockerfile -t gestor-incidencias-flask:prueba .
+
+      - name: Iniciar contenedor temporal de Flask
+        run: |
+          docker run -d --name flask-verificacion -p 127.0.0.1:5000:5000 gestor-incidencias-flask:prueba
+          docker ps --filter "name=flask-verificacion"
+
+      - name: Verificar respuesta HTTP y JSON de Flask
+        env:
+          FLASK_BASE_URL: http://127.0.0.1:5000
+        run: python3 scripts/verificar_flask_desplegado.py
+
+      - name: Mostrar registros si falla la verificacion
+        if: failure()
+        run: docker logs flask-verificacion || true
+
+      - name: Limpiar contenedor temporal
+        if: always()
+        run: docker rm -f flask-verificacion || true
