@@ -45,7 +45,7 @@ def verificar_flask():
             print(f"Respuesta: {contenido}")
             return 0
 
-        except (HTTPError, URLError, TimeoutError, ValueError) as error:
+        except (HTTPError, URLError, TimeoutError, ConnectionError, ValueError) as error:
             print(
                 f"Intento {intento}/10: "
                 f"Flask aún no está listo ({error})"
