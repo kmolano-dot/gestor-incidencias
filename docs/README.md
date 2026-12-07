@@ -6,6 +6,7 @@
 | --- | --- |
 | [`01-desarrollo-anterior`](01-desarrollo-anterior/) | Primera entrega: aplicación Flask y pruebas automatizadas, por integrante. |
 | [`02-integracion-jenkins`](02-integracion-jenkins/) | Segunda entrega: agente, pipeline y acceso a GitHub desde Jenkins. |
+| [`entrega3-github-actions`](entrega3-github-actions/) | Tercera entrega: despliegue y comprobaciones con GitHub Actions, por integrante. |
 
 ## Pull requests integrados
 

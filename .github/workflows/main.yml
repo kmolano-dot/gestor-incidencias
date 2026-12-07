@@ -1,0 +1,166 @@
+name: Despliegue y pruebas de despliegue
+
+# Workflow unico de la tercera entrega. Cada punto del reparto aporta su bloque
+# de pasos dentro del MISMO job, porque cada job de GitHub Actions corre en una
+# maquina distinta: un despliegue levantado en un job no existe en el siguiente.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Evita que dos ejecuciones de la misma rama despliegen a la vez.
+concurrency:
+  group: despliegue-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  despliegue:
+    name: Desplegar el sistema y comprobarlo de principio a fin
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    env:
+      POSTGRES_DB: gestor_incidencias
+      POSTGRES_USER: postgres
+      BASE_URL: http://127.0.0.1:5000
+
+    steps:
+      # ------------------------------------------------------------------
+      # Punto 1 - Configuracion del workflow (Kevin)
+      # ------------------------------------------------------------------
+      - name: Descargar el codigo del repositorio
+        uses: actions/checkout@v4
+
+      # ------------------------------------------------------------------
+      # Punto 2 - Construccion y despliegue con Docker (Jorge)
+      # ------------------------------------------------------------------
+      - name: Generar el archivo .env del despliegue
+        run: |
+          CLAVE="$(openssl rand -hex 16)"
+          echo "::add-mask::${CLAVE}"
+          {
+            echo "POSTGRES_DB=${POSTGRES_DB}"
+            echo "POSTGRES_USER=${POSTGRES_USER}"
+            echo "POSTGRES_PASSWORD=${CLAVE}"
+            echo "DB_HOST=db"
+            echo "DB_PORT=5432"
+            echo "DATABASE_URL=postgresql://${POSTGRES_USER}:${CLAVE}@db:5432/${POSTGRES_DB}"
+          } > .env
+          echo "Archivo .env generado con una clave aleatoria de un solo uso."
+
+      - name: Construir las imagenes y levantar el despliegue
+        run: docker compose up -d --build
+
+      # ------------------------------------------------------------------
+      # Punto 3 - Comprobaciones de PostgreSQL (Lina)
+      # ------------------------------------------------------------------
+      - name: Esperar a que PostgreSQL acepte conexiones
+        run: |
+          for intento in $(seq 1 30); do
+            estado="$(docker inspect -f '{{.State.Health.Status}}' gestor_incidencias_db 2>/dev/null || echo desconocido)"
+            echo "Intento ${intento}/30: la base de datos esta en estado '${estado}'"
+            if [ "${estado}" = "healthy" ]; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::PostgreSQL no alcanzo el estado healthy"
+          exit 1
+
+      - name: Comprobar que el esquema se cargo en el despliegue
+        run: |
+          docker compose exec -T db psql -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" -v ON_ERROR_STOP=1 \
+            -c '\d public.incidencias'
+          docker compose exec -T db psql -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" -v ON_ERROR_STOP=1 -tAc \
+            "SELECT 'restricciones=' || COUNT(*) FROM information_schema.table_constraints WHERE table_name = 'incidencias';"
+
+      # ------------------------------------------------------------------
+      # Punto 4 - Verificacion del servicio Flask desplegado (Uriel)
+      # ------------------------------------------------------------------
+      - name: Comprobar que el contenedor web arranco estable
+        run: |
+          estado="$(docker inspect -f '{{.State.Status}}' gestor_incidencias_web)"
+          reinicios="$(docker inspect -f '{{.RestartCount}}' gestor_incidencias_web)"
+          echo "Contenedor web: estado=${estado}, reinicios=${reinicios}"
+          if [ "${estado}" != "running" ] || [ "${reinicios}" -ne 0 ]; then
+            echo "::error::El contenedor web no arranco de forma estable (estado=${estado}, reinicios=${reinicios})"
+            exit 1
+          fi
+
+      - name: Verificar la respuesta HTTP del servicio Flask
+        run: |
+          # Reutiliza el script del punto 4 cuando este integrado en main,
+          # para no duplicar la verificacion.
+          if [ -f scripts/verificar_flask_desplegado.py ]; then
+            FLASK_BASE_URL="${BASE_URL}" python3 scripts/verificar_flask_desplegado.py
+          else
+            echo "scripts/verificar_flask_desplegado.py aun no esta integrado en main."
+            echo "Las pruebas del punto 5 comprueban /salud por su cuenta mientras tanto."
+          fi
+
+      # ------------------------------------------------------------------
+      # Punto 5 - Pruebas de despliegue y resultados finales (Diego)
+      # ------------------------------------------------------------------
+      - name: Ejecutar las pruebas de despliegue end-to-end
+        run: python3 scripts/verificar_despliegue.py
+
+      - name: Comprobar que los datos llegan a PostgreSQL
+        run: |
+          MARCA="despliegue-${GITHUB_RUN_ID}"
+          curl -fsS -X POST "${BASE_URL}/incidencias" \
+            --form-string "titulo=${MARCA}" \
+            --form-string "descripcion=Comprobacion de persistencia del despliegue" \
+            --form-string "prioridad=Alta" -o /dev/null
+          FILAS="$(docker compose exec -T db psql -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" -tAc \
+            "SELECT COUNT(*) FROM incidencias WHERE titulo = '${MARCA}';" | tr -d '[:space:]')"
+          echo "Filas encontradas en PostgreSQL con la marca de esta ejecucion: ${FILAS}"
+          if [ "${FILAS}" != "1" ]; then
+            echo "::error::La incidencia creada por HTTP no quedo guardada en PostgreSQL"
+            exit 1
+          fi
+
+      - name: Comprobar que el despliegue sigue estable al terminar
+        run: |
+          reinicios="$(docker inspect -f '{{.RestartCount}}' gestor_incidencias_web)"
+          echo "Reinicios del contenedor web al terminar las pruebas: ${reinicios}"
+          if [ "${reinicios}" -ne 0 ]; then
+            echo "::error::El contenedor web se reinicio durante las pruebas (reinicios=${reinicios})"
+            exit 1
+          fi
+
+      - name: Reunir los registros del despliegue
+        if: always()
+        run: |
+          mkdir -p registros-despliegue
+          docker compose logs --no-color > registros-despliegue/compose.log 2>&1 || true
+          docker compose ps --all > registros-despliegue/contenedores.txt 2>&1 || true
+          cp resultados-despliegue.json registros-despliegue/ 2>/dev/null || true
+          cp resultados-despliegue.md registros-despliegue/ 2>/dev/null || true
+
+      - name: Publicar el resumen de los resultados
+        if: always()
+        run: |
+          {
+            echo "## Pruebas de despliegue - ejecucion ${GITHUB_RUN_NUMBER}"
+            echo
+            if [ -f resultados-despliegue.md ]; then
+              cat resultados-despliegue.md
+            else
+              echo "El despliegue no llego a ejecutar las pruebas end-to-end."
+            fi
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Guardar los registros y los resultados
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultados-despliegue
+          path: registros-despliegue/
+
+      - name: Retirar el despliegue
+        if: always()
+        run: docker compose down -v
