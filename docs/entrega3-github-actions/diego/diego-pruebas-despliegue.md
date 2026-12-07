@@ -217,26 +217,46 @@ Una observación que surgió de la misma prueba: `database/gestor_incidencias.sq
 
 ## Resultados en GitHub Actions
 
-> Pendiente. Se completa con la primera ejecución del workflow en el repositorio, una vez integrados los puntos 1 a 4.
+El workflow se ejecutó por primera vez al abrir el pull request [#22](https://github.com/kmolano-dot/gestor-incidencias/pull/22), porque el disparador incluye `pull_request`.
 
 | Dato | Valor |
 | --- | --- |
-| Ejecución | |
-| Disparada por | |
-| Duración | |
-| Comprobaciones superadas | |
-| Artefactos | |
+| Ejecución | #1, correcta |
+| Disparada por | el pull request #22, sobre el commit `22e07eb` |
+| Duración | 45 segundos en total, 41 el job |
+| Comprobaciones superadas | 7 de 7 |
+| Artefactos | `resultados-despliegue`, 3.37 KB |
 
-Evidencias por recoger cuando el workflow se ejecute, numeradas a continuación de las anteriores en esta misma carpeta:
+![Figura 6. La ejecución del workflow en GitHub Actions](06-workflow-ejecutado.png)
+
+*Figura 6. La ejecución marcada como correcta, con su duración y el artefacto producido. El workflow se identifica como `main.yml` disparado por `pull_request`.*
+
+![Figura 7. Resumen de resultados publicado por el workflow](08-resumen-resultados.png)
+
+*Figura 7. La tabla que el workflow publica con `$GITHUB_STEP_SUMMARY`, legible desde la propia página de Actions sin abrir los registros. Las siete comprobaciones en correcto.*
+
+![Figura 8. Artefactos y anotaciones de la ejecución](09-artefactos.png)
+
+*Figura 8. El artefacto `resultados-despliegue` con los registros de los contenedores y los dos archivos de resultados.*
+
+![Figura 9. Los checks del pull request](11-pull-request.png)
+
+*Figura 9. Los tres checks en verde sobre el pull request: el despliegue de esta entrega y las dos ejecuciones de Pytest de la primera.*
+
+El detalle que confirma que el despliegue partió limpio en el runner es `identificadores nuevos: [1]`: la base arrancó vacía y el esquema se cargó desde cero, igual que en la comprobación local.
+
+La ejecución dejó una advertencia que conviene anotar, aunque no es un fallo:
+
+> Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: `actions/checkout@v4`, `actions/upload-artifact@v4`.
+
+Afecta igualmente a `pruebas.yml`, que usa esas mismas acciones. Hoy no rompe nada porque GitHub las ejecuta sobre Node 24, pero cuando se retire el soporte habrá que subirlas a `@v5`.
+
+Quedan dos evidencias opcionales por recoger:
 
 | Archivo | Captura |
 | --- | --- |
-| `06-workflow-ejecutado.png` | La lista de ejecuciones en la pestaña Actions |
-| `07-pasos-despliegue.png` | Los pasos del job, con el despliegue levantado en el runner |
-| `08-resumen-resultados.png` | El resumen publicado con la tabla de comprobaciones |
-| `09-artefactos.png` | Los artefactos de registros y resultados |
-| `10-ejecucion-en-rojo.png` | Una ejecución fallida, para evidenciar que la prueba detecta errores |
-| `11-pull-request.png` | El pull request con el check en verde |
+| `07-pasos-despliegue.png` | Los pasos del job desplegados, con el despliegue levantado en el runner |
+| `10-ejecucion-en-rojo.png` | Una ejecución fallida, provocada a propósito, para evidenciar que la prueba detecta errores |
 
 ### Evidencias ya recogidas
 
@@ -268,7 +288,7 @@ Queda además una deuda de documentación ajena a este punto: los pull requests 
 
 ## Límites de este punto
 
-- Los resultados finales en GitHub Actions quedan pendientes hasta que se integren los puntos 1 a 4; no se registran como completados. El despliegue sí quedó comprobado con Docker Desktop, que no reproduce el entorno del runner.
+- El workflow quedó comprobado en el runner con la ejecución #1, pero sobre los bloques base de los puntos 1 a 4. Cuando sus responsables los asuman, conviene repetir la ejecución y actualizar estos resultados.
 - El despliegue que se comprueba es el del runner, temporal y sin datos reales. No hay despliegue a un servidor permanente.
 - La prueba cubre las operaciones de la aplicación por HTTP. No mide rendimiento ni concurrencia.
 - Los bloques de los puntos 1 a 4 están escritos como base para que el workflow funcione y pueda probarse. Cada responsable debe revisarlos y asumirlos; no pretenden sustituir su trabajo.
