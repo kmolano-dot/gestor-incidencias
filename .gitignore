@@ -218,3 +218,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Resultados de las pruebas de despliegue (se generan en cada ejecucion)
+resultados-despliegue.json
+resultados-despliegue.md
+registros-despliegue/
