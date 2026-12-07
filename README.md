@@ -40,6 +40,8 @@ Abre [http://localhost:5000](http://localhost:5000). Compose publica Flask en el
 
 Para consultar el estado de los servicios, usa `docker compose ps`. Para ver sus registros, usa `docker compose logs -f web db`. `docker compose down` detiene los servicios y conserva los datos en el volumen `postgres_data`. PostgreSQL ejecuta el SQL de inicialización cuando crea el clúster en un volumen vacío.
 
+La imagen de Flask se construye con [`.dockerignore`](.dockerignore), que deja fuera `.env`, `.git`, las pruebas, la documentación y los archivos de automatización. Así la contraseña de PostgreSQL no queda copiada dentro de la imagen.
+
 ### Ejecutar Flask en el equipo
 
 Como alternativa, puedes levantar solo PostgreSQL con `docker compose up -d --wait db` y ejecutar Flask con Python 3.10 o posterior. Usa `127.0.0.1` en `DATABASE_URL` porque Flask se ejecuta fuera de la red de Compose.
@@ -128,7 +130,7 @@ El [flujo de pruebas](.github/workflows/pruebas.yml) se ejecuta al abrir o actua
 | [`app.py`](app.py) | Rutas Flask, validación de formularios y consultas a PostgreSQL. |
 | [`templates/index.html`](templates/index.html) y [`static/styles.css`](static/styles.css) | Interfaz, formularios y estilos. |
 | [`database/gestor_incidencias.sql`](database/gestor_incidencias.sql) | Esquema, restricciones, índices y disparador de actualización. |
-| [`dockerfile`](dockerfile) y [`docker-compose.yaml`](docker-compose.yaml) | Imagen de Flask, servicios, puertos y volumen de datos. |
+| [`dockerfile`](dockerfile), [`.dockerignore`](.dockerignore) y [`docker-compose.yaml`](docker-compose.yaml) | Imagen de Flask, exclusión de archivos locales, servicios, puertos y volumen de datos. |
 | [`.env.example`](.env.example) y [`.gitignore`](.gitignore) | Configuración de ejemplo y exclusiones de archivos locales. |
 | [`requirements.txt`](requirements.txt) | Dependencias de Flask, Psycopg, Pytest y pytest-cov. |
 | [`tests/`](tests/) y [`pytest.ini`](pytest.ini) | Casos de prueba, preparación de la base aislada y configuración de Pytest. |

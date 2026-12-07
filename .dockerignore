@@ -1,0 +1,37 @@
+# Archivos locales y de configuracion que no deben entrar en la imagen de Flask.
+.git
+.gitignore
+.github
+.vscode
+
+# Credenciales y entornos locales: nunca deben copiarse con COPY . .
+.env
+.env.*
+.venv
+venv
+
+# Artefactos de pruebas y cobertura.
+__pycache__
+*.py[cod]
+.pytest_cache
+.coverage
+.coverage.*
+htmlcov
+coverage.xml
+resultados-pruebas.xml
+resultados-despliegue.json
+resultados-despliegue.md
+registros-despliegue
+
+# Documentacion, pruebas y automatizacion que no necesita la aplicacion.
+docs
+tests
+scripts
+jenkins
+database
+compose.*.yaml
+docker-compose.yaml
+Jenkinsfile
+pytest.ini
+*.md
+informe-integracion-continua.tex
