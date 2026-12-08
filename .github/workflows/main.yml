@@ -3,24 +3,49 @@ name: Despliegue y pruebas de despliegue
 # Workflow unico de la tercera entrega. Cada punto del reparto aporta su bloque
 # de pasos dentro del MISMO job, porque cada job de GitHub Actions corre en una
 # maquina distinta: un despliegue levantado en un job no existe en el siguiente.
+#
+# Disparadores:
+# - push a main: comprueba el despliegue de lo que ya quedo integrado.
+# - pull_request: comprueba cada aporte antes de integrarlo.
+# - workflow_dispatch: permite lanzarlo a mano desde la pestana Actions.
+#
+# paths-ignore evita desplegar cuando el cambio solo toca documentacion: esos
+# archivos no entran en el despliegue, asi que no hay nada nuevo que comprobar.
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+      - "informe-integracion-continua.tex"
   pull_request:
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+      - "informe-integracion-continua.tex"
   workflow_dispatch:
 
+# El workflow solo necesita leer el codigo. No puede escribir en el repositorio
+# ni en los pull requests.
 permissions:
   contents: read
 
-# Evita que dos ejecuciones de la misma rama despliegen a la vez.
+# Evita que dos ejecuciones de la misma rama desplieguen a la vez: si llega una
+# nueva, la anterior se cancela.
 concurrency:
   group: despliegue-${{ github.ref }}
   cancel-in-progress: true
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   despliegue:
     name: Desplegar el sistema y comprobarlo de principio a fin
-    runs-on: ubuntu-latest
+    # Version fija del runner: ubuntu-latest cambia sin aviso y puede traer
+    # otra version de Docker o de Python.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
 
     env:
@@ -34,6 +59,36 @@ jobs:
       # ------------------------------------------------------------------
       - name: Descargar el codigo del repositorio
         uses: actions/checkout@v4
+        with:
+          # El token de GitHub no queda guardado en la configuracion de git
+          # del runner: los pasos siguientes no lo necesitan.
+          persist-credentials: false
+
+      - name: Comprobar las herramientas del runner
+        run: |
+          docker --version
+          docker compose version
+          python3 --version
+          curl --version | head -n 1
+
+      - name: Registrar el contexto de la ejecucion
+        env:
+          EVENTO: ${{ github.event_name }}
+          RAMA: ${{ github.head_ref || github.ref_name }}
+          AUTOR: ${{ github.actor }}
+        run: |
+          {
+            echo "## Contexto de la ejecucion"
+            echo
+            echo "| Dato | Valor |"
+            echo "| --- | --- |"
+            echo "| Evento | \`${EVENTO}\` |"
+            echo "| Rama | \`${RAMA}\` |"
+            echo "| Commit | \`${GITHUB_SHA}\` |"
+            echo "| Lanzado por | ${AUTOR} |"
+            echo "| Runner | ${ImageOS} ${ImageVersion} |"
+            echo
+          } >> "${GITHUB_STEP_SUMMARY}"
 
       # ------------------------------------------------------------------
       # Punto 2 - Construccion y despliegue con Docker (Jorge)
