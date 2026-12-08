@@ -129,7 +129,7 @@ jobs:
           docker compose images
 
       # ------------------------------------------------------------------
-      # Punto 3 - Comprobaciones de PostgreSQL (Lina)
+      # Punto 3 - Comprobaciones de PostgreSQL (Jorge)
       # ------------------------------------------------------------------
       - name: Esperar a que PostgreSQL acepte conexiones
         run: |
@@ -144,12 +144,10 @@ jobs:
           echo "::error::PostgreSQL no alcanzo el estado healthy"
           exit 1
 
-      - name: Comprobar que el esquema se cargo en el despliegue
+      - name: Comprobar la estructura del esquema
         run: |
-          docker compose exec -T db psql -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" -v ON_ERROR_STOP=1 \
-            -c '\d public.incidencias'
-          docker compose exec -T db psql -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" -v ON_ERROR_STOP=1 -tAc \
-            "SELECT 'restricciones=' || COUNT(*) FROM information_schema.table_constraints WHERE table_name = 'incidencias';"
+          docker compose exec -T db psql -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" \
+            -v ON_ERROR_STOP=1 < scripts/verificar_postgresql.sql
 
       # ------------------------------------------------------------------
       # Punto 4 - Verificacion del servicio Flask desplegado (Uriel)
