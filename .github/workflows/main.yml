@@ -52,8 +52,26 @@ jobs:
           } > .env
           echo "Archivo .env generado con una clave aleatoria de un solo uso."
 
-      - name: Construir las imagenes y levantar el despliegue
-        run: docker compose up -d --build
+      - name: Validar la configuracion de Docker Compose
+        run: docker compose config --quiet
+
+      - name: Construir las imagenes del despliegue
+        run: docker compose build
+
+      - name: Comprobar que los archivos locales no entraron en la imagen
+        run: |
+          if ! docker compose run --rm --no-deps web sh -c \
+            'test ! -f /app/.env && test ! -d /app/.git && test ! -d /app/docs && test ! -d /app/tests'; then
+            echo "::error::La imagen contiene archivos locales que no deberia (por ejemplo .env, .git, docs o tests)."
+            exit 1
+          fi
+          echo "La imagen no contiene el archivo .env ni los directorios .git, docs o tests."
+
+      - name: Levantar los contenedores del despliegue
+        run: |
+          docker compose up -d
+          docker compose ps
+          docker compose images
 
       # ------------------------------------------------------------------
       # Punto 3 - Comprobaciones de PostgreSQL (Lina)
