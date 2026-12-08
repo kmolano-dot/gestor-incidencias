@@ -1,6 +1,6 @@
 # Gestor de incidencias
 
-Aplicación web académica para registrar y dar seguimiento a incidencias de software. Flask renderiza la interfaz en español con Jinja y CSS, y guarda las incidencias en PostgreSQL mediante Psycopg. Docker Compose levanta ambos servicios y GitHub Actions ejecuta las pruebas automatizadas.
+Aplicación web académica para registrar y dar seguimiento a incidencias de software. Flask renderiza la interfaz en español con Jinja y CSS, y guarda las incidencias en PostgreSQL mediante Psycopg. Docker Compose levanta ambos servicios y GitHub Actions ejecuta las pruebas automatizadas y comprueba el despliegue.
 
 ## Funcionalidades
 
@@ -122,6 +122,8 @@ Para obtener los mismos informes que en CI, agrega `--cov=app --cov-report=term-
 ### GitHub Actions
 
 El [flujo de pruebas](.github/workflows/pruebas.yml) se ejecuta al abrir o actualizar un pull request y al hacer push a `main`. Usa PostgreSQL 16 y ejecuta la suite con Python 3.11 y 3.12. Cada versión guarda el informe de Pytest (`resultados-pruebas.xml`) y el de cobertura (`coverage.xml`) como artefactos de la ejecución.
+
+El [flujo de despliegue](.github/workflows/main.yml) levanta Flask y PostgreSQL con Docker Compose en el runner, comprueba el esquema, la ruta `/salud` y el recorrido completo por HTTP, y guarda los registros y resultados como artefacto. Se ejecuta en cada pull request, al hacer push a `main` y a mano desde la pestaña **Actions**. No se ejecuta cuando el cambio solo toca `docs/` o archivos `.md`. La [documentación de la tercera entrega](docs/entrega3-github-actions/) explica el aporte de cada integrante.
 
 ## Estructura del repositorio
 
