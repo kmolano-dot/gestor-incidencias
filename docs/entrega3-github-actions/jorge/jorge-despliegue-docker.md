@@ -3,7 +3,7 @@
 **Responsable:** Jorge Silva Álvarez (`Jandresi`)  
 **Proyecto:** Gestor de Incidencias  
 **Entrega:** tercera (GitHub Actions) — punto 2  
-**Fecha:** 7 de diciembre de 2026  
+**Fecha de redacción:** 8 de diciembre de 2026  
 **Alcance:** construir las imágenes y levantar Flask y PostgreSQL dentro del workflow, para que los demás puntos comprueben el sistema desplegado.
 
 ## Contexto
@@ -69,6 +69,23 @@ Comprobación hecha el 7 de diciembre de 2026:
 
 Las pruebas end-to-end crearon una incidencia, comprobaron que aparecía en el listado, cambiaron su estado, rechazaron una prioridad inválida y la eliminaron. Al finalizar, el listado volvió a quedar vacío.
 
+## Resultados en GitHub Actions
+
+El pull request [#24](https://github.com/kmolano-dot/gestor-incidencias/pull/24) disparó el workflow con el evento `pull_request`. La ejecución [#5](https://github.com/kmolano-dot/gestor-incidencias/actions/runs/48083954667) terminó correctamente en 46 segundos.
+
+| Comprobación | Resultado |
+| --- | --- |
+| Workflow | `Despliegue y pruebas de despliegue` |
+| Disparador | `pull_request` sobre `feature/despliegue-docker` |
+| Job | Correcto, todos los pasos en verde |
+| Contexto de construcción | 23.20 kB, con `load .dockerignore` visible |
+| Archivos locales dentro de la imagen | No se encontraron |
+| Contenedores del runner | `gestor_incidencias_db` en `healthy` y `gestor_incidencias_web` arriba |
+| Pruebas end-to-end | 7 de 7 |
+| Artefacto | `resultados-despliegue` |
+
+La captura de los contenedores corresponde al paso **“Levantar los contenedores del despliegue”**, que imprime `docker compose ps` y `docker compose images`. La captura del workflow completo muestra todos los pasos en verde.
+
 ## Relación con los otros puntos
 
 - **Punto 1 (Kevin):** el workflow se dispara con `push` a `main`, `pull_request` y `workflow_dispatch`; el checkout ya está en el archivo.
@@ -84,21 +101,50 @@ Las pruebas end-to-end crearon una incidencia, comprobaron que aparecía en el l
 - El contenedor `web` declara `restart: always`. El punto 5 controla el contador de reinicios para que un arranque inestable no pase desapercibido.
 - La advertencia sobre `gestor_incidencias_jenkins` como contenedor huérfano solo aparece en el equipo local, porque Jenkins se levanta con otro archivo Compose. En el runner no existe.
 
-## Evidencias para el video
+## Evidencias
 
-Capturas sugeridas en esta carpeta:
+Las capturas están en esta carpeta y corresponden a la ejecución del pull request #24.
 
-| Archivo | Qué debe mostrar |
-| --- | --- |
-| `01-dockerignore.png` | El archivo `.dockerignore` con las exclusiones principales |
-| `02-bloque-workflow.png` | El bloque del punto 2 en `main.yml` |
-| `03-build-actions.png` | El paso de construcción en una ejecución de GitHub Actions |
-| `04-contenedores-actions.png` | `docker compose ps` o los contenedores del despliegue en los registros |
-| `05-ejecucion-verde.png` | El workflow completo en verde |
-| `06-artefacto.png` | El artefacto `resultados-despliegue` con los registros y resultados |
+### 1. Archivo `.dockerignore`
+
+![Figura 1. Archivo .dockerignore](01-dockerignore.png)
+
+El archivo excluye credenciales, entornos locales, artefactos de pruebas, documentación y archivos de automatización del contexto de construcción.
+
+### 2. Bloque del punto 2
+
+![Figura 2. Bloque del punto 2 en main.yml](02-bloque-workflow.png)
+
+El bloque genera el `.env`, valida la configuración, construye la imagen, comprueba que no entraron archivos locales y levanta los contenedores. La captura se corta antes de `docker compose ps` e `docker compose images`; esos comandos se ven ejecutados en la figura 4.
+
+### 3. Construcción en GitHub Actions
+
+![Figura 3. Paso de construcción en GitHub Actions](03-build-actions.png)
+
+El paso **“Construir las imagenes del despliegue”** muestra `load .dockerignore`, el contexto de construcción y el inicio de la imagen. La ejecución completa, con todos los pasos en verde, se ve en la figura 5.
+
+### 4. Contenedores del despliegue
+
+![Figura 4. Contenedores del despliegue en el runner](04-contenedores-desde-actions.png)
+
+El paso **“Levantar los contenedores del despliegue”** imprime `docker compose ps` y `docker compose images`. PostgreSQL aparece en `healthy` y Flask en ejecución dentro del runner.
+
+### 5. Workflow completo
+
+![Figura 5. Workflow completo en verde](05-workflow-completamente-ejecutado.png)
+
+Todos los pasos del job terminaron correctamente, desde la generación del `.env` hasta la retirada del despliegue.
+
+### 6. Resultados del artefacto
+
+![Figura 6. Resultados del artefacto](06-artefacto-resultados-despliegue.png)
+
+Contenido de `resultados-despliegue.json`: 7 de 7 comprobaciones superadas y resultado `correcto`.
 
 ## Referencias
 
+- Pull request de este aporte: <https://github.com/kmolano-dot/gestor-incidencias/pull/24>
+- Ejecución en GitHub Actions: <https://github.com/kmolano-dot/gestor-incidencias/actions/runs/48083954667>
 - Pull request del workflow base: <https://github.com/kmolano-dot/gestor-incidencias/pull/22>
 - Pull request de la verificación de Flask: <https://github.com/kmolano-dot/gestor-incidencias/pull/21>
 - Workflow: [`.github/workflows/main.yml`](../../../.github/workflows/main.yml)
