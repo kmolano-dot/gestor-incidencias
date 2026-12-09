@@ -45,6 +45,7 @@ También se comprobó la ruta de fallo en una base temporal: al eliminar `chk_in
 - Documentación: `docs/entrega3-github-actions/jorge/comprobaciones-postgresql.md`.
 - Sección para el informe: `docs/entrega3-github-actions/jorge/seccion-5-para-word.md`.
 - Capturas en `docs/entrega3-github-actions/jorge/`: `07-verificar_postgresql.png`, `08-bloque-workflow-comprobaciones-sql.png`, `09-resultado-local.png`, `10-espera-actions.png`, `11-esquema-actions.png` y `12-pr-checks.png`.
+- Ejecución en GitHub Actions: https://github.com/kmolano-dot/gestor-incidencias/actions/runs/48194476137 (correcta, 51 segundos, pruebas end-to-end 7 de 7).
 
 ## Antes de solicitar la revisión
 

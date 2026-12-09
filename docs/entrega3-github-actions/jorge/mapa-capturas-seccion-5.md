@@ -41,21 +41,24 @@ El workflow ya tiene el comentario del punto 3 a nombre de Jorge.
 
 El PR #24, de la parte de Docker, ya está integrado en `main`. La rama `feature/comprobaciones-postgresql` se actualizó con `main`, así que el PR de esta sección solo contiene el cambio del punto 3 y la documentación de PostgreSQL.
 
-## Evidencias que hay que tomar cuando exista el PR
+## Evidencias ya tomadas
 
-1. Abrir el PR de la sección 5.
-2. Esperar los checks.
-3. Entrar a la ejecución del workflow **“Despliegue y pruebas de despliegue”**.
-4. Capturar el paso **“Esperar a que PostgreSQL acepte conexiones”**.
-5. Capturar el paso **“Comprobar la estructura del esquema”** con los `NOTICE` y la salida de `\d public.incidencias`.
-6. Capturar el job completo en verde y los checks del PR.
-7. Actualizar la sección 5.5 con el número de ejecución y el enlace.
+El PR #25 disparó la ejecución #10, que terminó en verde. Las capturas ya están en la carpeta:
+
+- `07-verificar_postgresql.png`
+- `08-bloque-workflow-comprobaciones-sql.png`
+- `09-resultado-local.png`
+- `10-espera-actions.png`
+- `11-esquema-actions.png`
+- `12-pr-checks.png`
+
+La ejecución de referencia es https://github.com/kmolano-dot/gestor-incidencias/actions/runs/48194476137.
 
 ## Texto sugerido para la sección 8
 
-Después de agregar el PR #24, agregar también el PR de esta sección. El texto puede ser:
+El documento ya debería incluir el PR #24. Falta agregar el PR #25. El texto puede ser:
 
-> El pull request de las comprobaciones de PostgreSQL agrega el script `scripts/verificar_postgresql.sql` y reemplaza el paso que solo imprimía la estructura por una verificación con `ON_ERROR_STOP=1`. El script comprueba la tabla, las columnas, las restricciones, los índices, la secuencia y el trigger, y detiene el workflow si el esquema no coincide.
+> El pull request #25, de las comprobaciones de PostgreSQL, agrega el script `scripts/verificar_postgresql.sql` y reemplaza el paso que solo imprimía la estructura por una verificación con `ON_ERROR_STOP=1`. El script comprueba la tabla, las columnas, las restricciones, los índices, la secuencia y el trigger, y detiene el workflow si el esquema no coincide. La ejecución #10 terminó en verde con las pruebas end-to-end en 7 de 7.
 
 ## Referencias
 

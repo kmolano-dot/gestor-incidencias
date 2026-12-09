@@ -91,7 +91,7 @@ Figura O. Paso de comprobación del esquema en GitHub Actions, con los avisos de
 
 Figura P. Workflow completo en verde y comprobaciones del pull request de la sección.
 
-Cuando se abra el pull request de esta parte, hay que completar acá el número de la ejecución y confirmar que terminó en verde. La evidencia de la ejecución debe mostrar el paso de espera, el paso de estructura y el job completo.
+El pull request número 25 disparó la ejecución número 10, que terminó correctamente en cincuenta y un segundos. El paso de espera encontró PostgreSQL en estado `healthy`; el paso de estructura mostró la versión 18.7, los avisos de cada objeto verificado y la tabla completa. El job terminó con todos los pasos en verde y las pruebas end-to-end siguieron pasando 7 de 7. La ejecución se puede consultar en https://github.com/kmolano-dot/gestor-incidencias/actions/runs/48194476137.
 
 ## 5.6. Límites
 

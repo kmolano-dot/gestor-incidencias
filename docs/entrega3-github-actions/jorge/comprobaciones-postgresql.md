@@ -87,14 +87,18 @@ Eso confirma que el script no solo imprime la estructura: detiene el workflow cu
 
 ## Resultados en GitHub Actions
 
-Pendiente de la ejecución del pull request de esta sección. Cuando exista, hay que capturar:
+El pull request [#25](https://github.com/kmolano-dot/gestor-incidencias/pull/25) disparó el workflow con el evento `pull_request`. La ejecución [#10](https://github.com/kmolano-dot/gestor-incidencias/actions/runs/48194476137) terminó correctamente en 51 segundos.
 
-- el paso **“Esperar a que PostgreSQL acepte conexiones”**;
-- el paso **“Comprobar la estructura del esquema”** con los `NOTICE` y la salida de `\d`;
-- el job completo en verde;
-- los checks del pull request.
+| Comprobación | Resultado |
+| --- | --- |
+| Paso “Esperar a que PostgreSQL acepte conexiones” | Correcto; la base quedó `healthy` |
+| Paso “Comprobar la estructura del esquema” | Correcto; se imprimieron los `NOTICE` y el `\d` |
+| Versión de PostgreSQL en el runner | 18.7 |
+| Job completo | Todos los pasos en verde |
+| Pruebas end-to-end | 7 de 7 |
+| Checks del pull request | Despliegue y Pytest 3.11/3.12 en verde |
 
-La ejecución debe confirmar que el script corre después del despliegue y antes de las verificaciones de Flask y de las pruebas end-to-end.
+El script se ejecutó después del despliegue y antes de las verificaciones de Flask y de las pruebas end-to-end. La captura del paso de estructura muestra la tabla, las siete columnas, la clave primaria, las cuatro restricciones, los índices, la secuencia y el trigger.
 
 ## Problemas encontrados y soluciones
 
