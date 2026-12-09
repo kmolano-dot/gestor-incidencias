@@ -44,7 +44,7 @@ También se comprobó la ruta de fallo en una base temporal: al eliminar `chk_in
 
 - Documentación: `docs/entrega3-github-actions/jorge/comprobaciones-postgresql.md`.
 - Sección para el informe: `docs/entrega3-github-actions/jorge/seccion-5-para-word.md`.
-- Capturas pendientes en `docs/entrega3-github-actions/jorge/`: script, bloque del workflow, resultado local, espera de PostgreSQL, comprobación del esquema y checks del PR.
+- Capturas en `docs/entrega3-github-actions/jorge/`: `07-verificar_postgresql.png`, `08-bloque-workflow-comprobaciones-sql.png`, `09-resultado-local.png`, `10-espera-actions.png`, `11-esquema-actions.png` y `12-pr-checks.png`.
 
 ## Antes de solicitar la revisión
 
